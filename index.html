@@ -1,59 +1,101 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Meow-Woof Block · Final Presentation</title>
-<meta name="description" content="Meow-Woof Block final presentation (MSTU 4039): 9 slides with the 2-minute gameplay video and references.">
+<meta name="description" content="Meow-Woof Block final presentation (MSTU 4039): 9 slides with the 2-minute gameplay video and references. Tap anywhere to go to the next slide.">
 <style>
 :root{--bg:#efe9df;--ink:#3a2e26;--acc:#a33a2e}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
-.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;height:calc(100% - 64px);scrollbar-width:none}
-.deck::-webkit-scrollbar{display:none}
-.slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;display:grid;place-items:center;padding:12px}
-.stage{position:relative;width:min(100%,calc((100vh - 100px)*16/9));aspect-ratio:16/9;background:#fcfaf5;box-shadow:0 6px 30px rgba(60,40,20,.18);border-radius:6px;overflow:hidden}
-.stage>*{position:absolute;display:block}
-.stage img{width:100%;height:100%;object-fit:fill;user-select:none;-webkit-user-drag:none}
-.stage .ly{opacity:0;transition:opacity .5s ease}
-.slide.on .stage .ly{opacity:1}
-.stage video{object-fit:cover;background:#000}
-.stage a{display:block}
-.bar{height:64px;display:flex;align-items:center;justify-content:center;gap:14px}
-.bar button{font:inherit;font-size:22px;width:48px;height:44px;border-radius:22px;border:1px solid #c9b79a;background:#fcfaf5;color:var(--ink);cursor:pointer}
-.bar button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#n{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
-@media (prefers-reduced-motion:reduce){.stage .ly{transition:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+#view{position:absolute;inset:0 0 64px 0;display:grid;place-items:center;padding:12px;cursor:pointer}
+.stage{position:relative;width:min(100%,calc((100vh - 100px)*16/9));aspect-ratio:16/9;background:#fcfaf5;box-shadow:0 6px 30px rgba(60,40,20,.18);border-radius:6px;overflow:hidden;grid-area:1/1}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .45s ease;pointer-events:none}
+.slide.on{opacity:1;pointer-events:auto}
+.slide>*{position:absolute;display:block}
+.slide img{width:100%;height:100%;object-fit:fill;user-select:none;-webkit-user-drag:none}
+.slide .ly{opacity:0;transition:opacity .5s ease}
+.slide.show .ly{opacity:1}
+.slide video{object-fit:cover;background:#000;cursor:auto}
+.bar{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;justify-content:center;gap:14px}
+.bar button{font:inherit;font-size:20px;min-width:48px;height:44px;padding:0 14px;border-radius:22px;border:1px solid #c9b79a;background:#fcfaf5;color:var(--ink);cursor:pointer}
+.bar #play{background:var(--acc);border-color:var(--acc);color:#fff;font-size:16px;font-weight:600}
+.bar button:focus-visible,#exit:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#n{min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
+#exit{display:none;position:fixed;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:9;width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.12);color:rgba(255,255,255,.55);font-size:22px;cursor:pointer}
+body.present{background:#000}
+body.present .bar{display:none}
+body.present #exit{display:block}
+body.present #view{inset:0;padding:0}
+body.present .stage{width:min(100vw,100vh*16/9);border-radius:0;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.slide,.slide .ly{transition:none}}
 </style></head><body>
-<div class="deck" id="deck"></div>
-<div class="bar"><button id="prev" aria-label="Previous slide">&#8249;</button><span id="n">1 / 9</span><button id="next" aria-label="Next slide">&#8250;</button></div>
+<div id="view"><div class="stage" id="stage"></div></div>
+<div class="bar"><button id="prev" aria-label="Previous slide">&#8249;</button><span id="n">1 / 9</span><button id="next" aria-label="Next slide">&#8250;</button><button id="play">&#9654; Play</button></div>
+<button id="exit" aria-label="Exit slideshow">&#10005;</button>
 <script>
 {
 const S = [[{"t": "img", "f": "image-1-1.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-1-2.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-1-3.gif", "x": 50.0, "y": 1.8518518518518519, "w": 46.875, "h": 61.111111111111114}], [{"t": "img", "f": "image-2-1.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-2-2.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-2-3.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-2-4.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-2-5.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-2-6.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-2-7.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-2-8.gif", "x": 35.9375, "y": 72.68519490619228, "w": 22.916666666666668, "h": 22.22222222222222}, {"t": "img", "f": "image-2-9.gif", "x": 58.854166666666664, "y": 73.6111208321182, "w": 22.5, "h": 21.296296296296298}, {"t": "img", "f": "image-2-10.gif", "x": 81.97916666666667, "y": 73.6111208321182, "w": 15.416666666666666, "h": 21.296296296296298}, {"t": "img", "f": "image-2-11.gif", "x": 35.9375, "y": 51.38889860989598, "w": 8.333333333333334, "h": 12.500009721007096}, {"t": "img", "f": "image-2-12.gif", "x": 44.895833333333336, "y": 53.24075046174784, "w": 14.531255468066492, "h": 10.648157869155245}, {"t": "img", "f": "image-2-13.gif", "x": 59.479166666666664, "y": 50.925925925925924, "w": 12.604166666666666, "h": 12.962962962962964}, {"t": "img", "f": "image-2-14.gif", "x": 72.13542213473316, "y": 51.38889860989598, "w": 7.239588801399825, "h": 12.500009721007096}], [{"t": "img", "f": "image-3-1.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-3-2.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-3-3.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-3-4.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-3-5.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-3-6.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-3-7.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-3-8.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-3-9.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-3-10.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-3-11.gif", "x": 5.416666666666667, "y": 22.59259259259259, "w": 13.020833333333334, "h": 18.981471760474385}, {"t": "img", "f": "image-3-12.gif", "x": 41.979166666666664, "y": 21.11111111111111, "w": 26.041666666666668, "h": 16.85185185185185}, {"t": "img", "f": "image-3-13.gif", "x": 72.5, "y": 21.48148148148148, "w": 22.708333333333332, "h": 12.407407407407407}, {"t": "img", "f": "image-3-14.gif", "x": 5.416666666666667, "y": 46.851851851851855, "w": 13.020833333333334, "h": 18.981471760474385}, {"t": "img", "f": "image-3-15.gif", "x": 41.979166666666664, "y": 45.370370370370374, "w": 26.041666666666668, "h": 16.85185185185185}, {"t": "img", "f": "image-3-16.gif", "x": 72.5, "y": 45.74074074074074, "w": 22.708333333333332, "h": 12.407407407407407}, {"t": "img", "f": "image-3-17.gif", "x": 5.416666666666667, "y": 71.11111111111111, "w": 13.020833333333334, "h": 18.981471760474385}, {"t": "img", "f": "image-3-18.gif", "x": 41.979166666666664, "y": 69.62962962962963, "w": 26.041666666666668, "h": 16.85185185185185}, {"t": "img", "f": "image-3-19.gif", "x": 72.5, "y": 70.0, "w": 22.708333333333332, "h": 12.407407407407407}], [{"t": "img", "f": "image-4-1.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-4-2.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-4-3.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-4-4.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-4-5.gif", "x": 5.416666666666667, "y": 50.0, "w": 5.833333333333333, "h": 10.37037037037037}, {"t": "img", "f": "image-4-6.gif", "x": 5.416666666666667, "y": 69.44444444444444, "w": 5.833333333333333, "h": 10.37037037037037}, {"t": "img", "f": "image-4-7.gif", "x": 32.291666666666664, "y": 18.51851851851852, "w": 63.28125546806649, "h": 47.500009721007096}], [{"t": "img", "f": "image-5-1.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-5-2.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-5-3.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-5-4.gif", "x": 4.375, "y": 15.925925925925926, "w": 26.5625, "h": 31.11111111111111}, {"t": "img", "f": "image-5-5.gif", "x": 31.25, "y": 15.925925925925926, "w": 26.5625, "h": 31.11111111111111}, {"t": "img", "f": "image-5-6.gif", "x": 4.375, "y": 51.851851851851855, "w": 58.125, "h": 41.2962962962963}], [{"t": "img", "f": "image-6-1.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-6-2.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "video", "x": 13.177077865266842, "y": 17.40740740740741, "w": 73.54166666666667, "h": 73.51851851851852}, {"t": "img", "f": "paw6_0.png", "x": 10.729166666666666, "y": 13.611120832118207, "w": 3.5416666666666665, "h": 6.296296296296297}, {"t": "img", "f": "paw6_1.png", "x": 85.72916666666667, "y": 13.611120832118207, "w": 3.5416666666666665, "h": 6.296296296296297}, {"t": "img", "f": "paw6_2.png", "x": 10.729166666666666, "y": 88.42593564693303, "w": 3.5416666666666665, "h": 6.296296296296297}, {"t": "img", "f": "paw6_3.png", "x": 85.72916666666667, "y": 88.42593564693303, "w": 3.5416666666666665, "h": 6.296296296296297}], [{"t": "img", "f": "image-7-1.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-7-2.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-7-3.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-7-4.gif", "x": 3.125, "y": 15.74074074074074, "w": 37.1875, "h": 49.25925925925926}, {"t": "img", "f": "image-7-5.gif", "x": 41.145833333333336, "y": 16.2037134247108, "w": 25.520833333333332, "h": 47.87038009137747}, {"t": "img", "f": "image-7-6.gif", "x": 4.375, "y": 64.81481481481481, "w": 30.625, "h": 21.296296296296298}, {"t": "img", "f": "image-7-7.gif", "x": 35.416666666666664, "y": 64.81481481481481, "w": 30.625, "h": 21.296296296296298}], [{"t": "img", "f": "image-8-1.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-8-2.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-8-3.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-8-4.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-8-5.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "img", "f": "image-8-6.gif", "x": 46.875, "y": 11.11111111111111, "w": 49.166666666666664, "h": 64.44444444444444}], [{"t": "img", "f": "image-9-refs.png", "x": 0.0, "y": 0.0, "w": 100.0, "h": 100.0}, {"t": "a", "u": "https://www.avma.org/resources-tools/pet-owners/petcare/canine-parvovirus", "x": 9.375, "y": 29.583333333333332, "w": 34.31640625, "h": 2.7777777777777777}, {"t": "a", "u": "https://www.avma.org/resources-tools/pet-owners/petcare/leptospirosis", "x": 9.375, "y": 37.26851851851852, "w": 32.095540364583336, "h": 2.7777777777777777}, {"t": "a", "u": "https://www.cats.org.uk/mediacentre/pressreleases/charities-highlight-the-importance-of-neutering-for-cat-welfare", "x": 9.375, "y": 44.9537037037037, "w": 51.924641927083336, "h": 2.7777777777777777}, {"t": "a", "u": "https://abc7ny.com/post/large-number-dogs-removed-filthy-brooklyn-home-woman-found-dead/16857802/", "x": 9.375, "y": 52.638888888888886, "w": 47.635091145833336, "h": 2.7777777777777777}, {"t": "a", "u": "https://abc7ny.com/post/animal-care-centers-nyc-suspends-shelter-intake-citing-critical-capacity-issues/17211568/", "x": 9.375, "y": 60.32407407407407, "w": 52.37223307291667, "h": 2.7777777777777777}, {"t": "a", "u": "https://gothamist.com/news/nyc-animal-shelters-accepting-pet-surrenders-again-speeding-up-new-bronx-facility", "x": 9.375, "y": 68.00925925925925, "w": 50.840657552083336, "h": 2.7777777777777777}, {"t": "a", "u": "https://users.cs.northwestern.edu/~hunicke/MDA.pdf", "x": 9.375, "y": 79.12037037037037, "w": 23.2470703125, "h": 2.7777777777777777}]];
-const deck = document.getElementById('deck');
+const stage = document.getElementById('stage');
 const pct = l => `left:${l.x}%;top:${l.y}%;width:${l.w}%;height:${l.h}%`;
-deck.innerHTML = S.map((L, i) => `<section class="slide" id="s${i + 1}" aria-label="Slide ${i + 1}"><div class="stage">` + L.map((l, k) => {
+stage.innerHTML = S.map((L, i) => `<section class="slide" aria-label="Slide ${i + 1}">` + L.map((l, k) => {
   if (l.t === 'video') return `<video style="${pct(l)}" src="m/gameplay.mp4" poster="m/gameplay_poster.jpg" controls playsinline preload="metadata"></video>`;
   if (l.t === 'a') return `<a style="${pct(l)}" href="${l.u}" target="_blank" rel="noopener" aria-label="Open reference"></a>`;
   const ly = k === 0 ? '' : ' class="ly"';
   const d = k === 0 ? '' : `transition-delay:${(k - 1) * 0.18}s;`;
-  return `<img${ly} style="${d}${pct(l)}" src="m/${l.f}" alt="" loading="${i < 2 ? 'eager' : 'lazy'}">`;
-}).join('') + `</div></section>`).join('');
-const slides = [...deck.children];
-let cur = 0;
+  return `<img${ly} style="${d}${pct(l)}" src="m/${l.f}" alt="">`;
+}).join('') + `</section>`).join('');
+const slides = [...stage.children];
 const n = document.getElementById('n');
-const io = new IntersectionObserver(es => {
-  for (const e of es) {
-    if (e.isIntersecting && e.intersectionRatio > .6) {
-      cur = slides.indexOf(e.target); n.textContent = `${cur + 1} / ${slides.length}`;
-      slides.forEach((s, j) => { s.classList.toggle('on', j === cur); if (j !== cur) s.querySelectorAll('video').forEach(v => v.pause()); });
-    }
-  }
-}, { root: deck, threshold: [.6] });
-slides.forEach(s => io.observe(s));
-const go = j => { j = Math.max(0, Math.min(slides.length - 1, j)); slides[j].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); };
-document.getElementById('prev').onclick = () => go(cur - 1);
-document.getElementById('next').onclick = () => go(cur + 1);
-addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'PageDown') go(cur + 1); if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(cur - 1); });
-slides[0].classList.add('on');
+let cur = -1;
+function show(j) {
+  j = Math.max(0, Math.min(slides.length - 1, j));
+  if (j === cur) return;
+  slides.forEach((s, k) => { if (k !== j) { s.classList.remove('on', 'show'); s.querySelectorAll('video').forEach(v => v.pause()); } });
+  const s = slides[j]; s.classList.add('on'); s.classList.remove('show');
+  void s.offsetWidth; requestAnimationFrame(() => s.classList.add('show'));
+  cur = j; n.textContent = `${j + 1} / ${slides.length}`;
+  if (slides[j + 1]) slides[j + 1].querySelectorAll('img').forEach(im => { im.loading = 'eager'; });
+}
+const next = () => show(cur + 1), prev = () => show(cur - 1);
+// tap anywhere = next (except the video, links and buttons)
+document.getElementById('view').addEventListener('click', e => { if (e.target.closest('video,a,button')) return; next(); });
+document.getElementById('prev').onclick = prev;
+document.getElementById('next').onclick = next;
+// swipe right = previous, swipe left = next
+let sx = null, sy = null;
+addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
+addEventListener('touchend', e => {
+  if (sx === null) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (e.target.closest('video')) return; dx > 0 ? prev() : next(); swiped = Date.now(); }
+}, { passive: true });
+let swiped = 0;
+document.getElementById('view').addEventListener('click', e => { if (Date.now() - swiped < 400) e.stopImmediatePropagation(); }, true);
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { if (e.target.closest && e.target.closest('video,button')) return; e.preventDefault(); next(); }
+  if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+  if (e.key === 'Home') show(0);
+  if (e.key === 'End') show(slides.length - 1);
+  if (e.key === 'Escape') stop();
+});
+// slideshow mode
+const root = document.documentElement;
+function start() {
+  document.body.classList.add('present');
+  const rq = root.requestFullscreen || root.webkitRequestFullscreen;
+  if (rq) { try { const p = rq.call(root); if (p && p.catch) p.catch(() => {}); } catch (err) {} }
+  show(0);
+}
+function stop() {
+  document.body.classList.remove('present');
+  const ex = document.exitFullscreen || document.webkitExitFullscreen;
+  const fs = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fs && ex) { try { const p = ex.call(document); if (p && p.catch) p.catch(() => {}); } catch (err) {} }
+}
+document.getElementById('play').onclick = start;
+document.getElementById('exit').onclick = e => { e.stopPropagation(); stop(); };
+const onfs = () => { if (!(document.fullscreenElement || document.webkitFullscreenElement)) document.body.classList.remove('present'); };
+document.addEventListener('fullscreenchange', onfs); document.addEventListener('webkitfullscreenchange', onfs);
+show(0);
 }
 </script>
 </body></html>
