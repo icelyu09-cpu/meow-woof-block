@@ -38,13 +38,24 @@ const S = [[{"t": "img", "f": "image-1-1.png", "x": 0.0, "y": 0.0, "w": 100.0, "
 const stage = document.getElementById('stage');
 const pct = l => `left:${l.x}%;top:${l.y}%;width:${l.w}%;height:${l.h}%`;
 stage.innerHTML = S.map((L, i) => `<section class="slide" aria-label="Slide ${i + 1}">` + L.map((l, k) => {
-  if (l.t === 'video') return `<video style="${pct(l)}" src="m/gameplay.mp4" poster="m/gameplay_poster.jpg" controls playsinline preload="metadata"></video>`;
+  if (l.t === 'video') return `<video style="${pct(l)}" poster="m/gameplay_poster.png" controls playsinline preload="metadata"></video>`;
   if (l.t === 'a') return `<a style="${pct(l)}" href="${l.u}" target="_blank" rel="noopener" aria-label="Open reference"></a>`;
   const ly = k === 0 ? '' : ' class="ly"';
   const d = k === 0 ? '' : `transition-delay:${(k - 1) * 0.18}s;`;
   return `<img${ly} style="${d}${pct(l)}" src="m/${l.f}" alt="">`;
 }).join('') + `</section>`).join('');
 const slides = [...stage.children];
+// original-quality video, split losslessly into segments (no re-encoding)
+const vid = stage.querySelector('video');
+if (vid) {
+  const SRC = 'v/index.m3u8';
+  if (vid.canPlayType('application/vnd.apple.mpegurl')) vid.src = SRC;
+  else {
+    const sc = document.createElement('script'); sc.src = 'hls.min.js';
+    sc.onload = () => { if (window.Hls && Hls.isSupported()) { const h = new Hls({ maxBufferLength: 30 }); h.loadSource(SRC); h.attachMedia(vid); } };
+    document.head.appendChild(sc);
+  }
+}
 const n = document.getElementById('n');
 let cur = -1;
 function show(j) {
